@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#17120f">
+
+<title>Moe Taro</title>
+
+<style>
+
+body {
+
+  margin: 0;
+
+  background: #17120f;
+
+  color: #ead9b5;
+
+  font-family: Georgia, serif;
+
+  text-align: center;
+
+  padding: 24px 16px;
+
+}
+
+h1 { color: #d5ad68; }
+
+button {
+
+  background: #9c7541;
+
+  color: white;
+
+  border: 0;
+
+  border-radius: 8px;
+
+  padding: 13px 22px;
+
+  margin: 8px;
+
+  font-size: 16px;
+
+}
+
+.card {
+
+  border: 1px solid #b38b51;
+
+  border-radius: 12px;
+
+  padding: 30px 12px;
+
+  margin: 12px auto;
+
+  max-width: 220px;
+
+  min-height: 120px;
+
+  background: #292019;
+
+}
+
+textarea {
+
+  width: 90%;
+
+  max-width: 400px;
+
+  height: 75px;
+
+  background: #292019;
+
+  color: white;
+
+  border: 1px solid #b38b51;
+
+  padding: 10px;
+
+}
+
+#history { text-align: left; }
+
+</style>
+
+</head>
+
+<body>
+
+<h1>MOE TARO</h1>
+
+<p>Моя виртуальная колода Таро</p>
+
+<div id="cards"></div>
+
+<button onclick="draw(1)">Одна карта</button>
+
+<button onclick="draw(3)">Три карты</button>
+
+<h3>Заметки к раскладу</h3>
+
+<textarea id="notes" placeholder="Запиши свои мысли..."></textarea>
+
+<br>
+
+<button onclick="save()">Сохранить расклад</button>
+
+<h3>История раскладов</h3>
+
+<div id="history"></div>
+
+<script>
+
+const deck = Array.from({length:78}, (_,i) => ({
+
+  name: "Карта " + (i+1),
+
+  number: i+1
+
+}));
+
+let current = [];
+
+function draw(count) {
+
+  const shuffled = [...deck].sort(() => Math.random()-0.5);
+
+  current = shuffled.slice(0,count);
+
+  document.getElementById("cards").innerHTML =
+
+    current.map(c =>
+
+      `<div class="card">
+
+        <h2>${c.name}</h2>
+
+        <p>Аркан ${c.number}</p>
+
+      </div>`
+
+    ).join("");
+
+}
+
+function save() {
+
+  if (!current.length) {
+
+    alert("Сначала сделай расклад");
+
+    return;
+
+  }
+
+  const history = JSON.parse(localStorage.getItem("moeHistory") || "[]");
+
+  history.unshift({
+
+    date: new Date().toLocaleString("ru-RU"),
+
+    cards: current.map(c => c.name),
+
+    notes: document.getElementById("notes").value
+
+  });
+
+  localStorage.setItem("moeHistory",JSON.stringify(history));
+
+  showHistory();
+
+  alert("Расклад сохранён");
+
+}
+
+function showHistory() {
+
+  const history = JSON.parse(localStorage.getItem("moeHistory") || "[]");
+
+  document.getElementById("history").innerHTML =
+
+    history.map(h =>
+
+      `<p>${h.date}<br>${h.cards.join(", ")}<br>${h.notes}</p><hr>`
+
+    ).join("");
+
+}
+
+showHistory();
+
+</script>
+
+</body>
+
+</html>
