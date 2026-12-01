@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 
 <html lang="ru">
@@ -14,79 +16,27 @@
 
 <style>
 
-body {
+*{box-sizing:border-box}
 
-  margin: 0;
+body{margin:0;padding:24px 14px;background:#17120f;color:#ead9b5;font-family:Georgia,serif;text-align:center}
 
-  background: #17120f;
+h1{color:#d5ad68;letter-spacing:3px}
 
-  color: #ead9b5;
+button{background:#9c7541;color:white;border:0;border-radius:8px;padding:13px 20px;margin:8px;font-size:16px}
 
-  font-family: Georgia, serif;
+#cards{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:22px auto}
 
-  text-align: center;
+.card{width: min(44%,190px);padding:8px;background:#292019;border:1px solid #b38b51;border-radius:10px}
 
-  padding: 24px 16px;
+.card img{width:100%;height:auto;display:block;border-radius:5px}
 
-}
+.card h3{font-size:15px;margin:9px 2px}
 
-h1 { color: #d5ad68; }
+textarea{width:95%;max-width:450px;height:85px;background:#292019;color:white;border:1px solid #b38b51;padding:10px}
 
-button {
+#history{text-align:left;max-width:500px;margin:auto}
 
-  background: #9c7541;
-
-  color: white;
-
-  border: 0;
-
-  border-radius: 8px;
-
-  padding: 13px 22px;
-
-  margin: 8px;
-
-  font-size: 16px;
-
-}
-
-.card {
-
-  border: 1px solid #b38b51;
-
-  border-radius: 12px;
-
-  padding: 30px 12px;
-
-  margin: 12px auto;
-
-  max-width: 220px;
-
-  min-height: 120px;
-
-  background: #292019;
-
-}
-
-textarea {
-
-  width: 90%;
-
-  max-width: 400px;
-
-  height: 75px;
-
-  background: #292019;
-
-  color: white;
-
-  border: 1px solid #b38b51;
-
-  padding: 10px;
-
-}
-
-#history { text-align: left; }
+.entry{border-bottom:1px solid #80613d;padding:12px 4px}
 
 </style>
 
@@ -106,9 +56,7 @@ textarea {
 
 <h3>Заметки к раскладу</h3>
 
-<textarea id="notes" placeholder="Запиши свои мысли..."></textarea>
-
-<br>
+<textarea id="notes" placeholder="Запиши свои мысли..."></textarea><br>
 
 <button onclick="save()">Сохранить расклад</button>
 
@@ -118,79 +66,151 @@ textarea {
 
 <script>
 
-const deck = Array.from({length:78}, (_,i) => ({
+const major = [
 
-  name: "Карта " + (i+1),
+["Шут","00-shut.jpg"],["Маг","01-mag.jpg"],
 
-  number: i+1
+["Верховная жрица","02-high-priestess.jpg"],
+
+["Императрица","03-imperatritsa.jpg"],
+
+["Император","04-imperator.jpg"],
+
+["Иерофант","05-ierofant.jpg"],
+
+["Влюблённые","06-vlyublennye.jpg"],
+
+["Колесница","07-kolesnitsa.jpg"],
+
+["Сила","08-sila.jpg"],["Отшельник","09-otshelnik.jpg"],
+
+["Колесо Фортуны","10-koleso-fortuny.jpg"],
+
+["Справедливость","11-spravedlivost.jpg"],
+
+["Повешенный","12-poveshennyi.jpg"],
+
+["Смерть","13-smert.jpg"],["Умеренность","14-umerennost.jpg"],
+
+["Дьявол","15-dyavol.jpg"],["Башня","16-bashnya.jpg"],
+
+["Звезда","17-zvezda.jpg"],["Луна","18-luna.jpg"],
+
+["Солнце","19-solntse.jpg"],["Суд","20-sud.jpg"],
+
+["Мир","21-mir.jpg"]
+
+];
+
+const ranks = [
+
+["Туз","00-tuz"],["Двойка","01-dvoyka"],
+
+["Тройка","02-troika"],["Четвёрка","03-chetverka"],
+
+["Пятёрка","04-pyaterka"],["Шестёрка","05-shesterka"],
+
+["Семёрка","06-semerka"],["Восьмёрка","07-vosmerka"],
+
+["Девятка","08-devyatka"],["Десятка","09-desyatka"],
+
+["Паж","10-pazh"],["Рыцарь","11-rytsar"],
+
+["Королева","12-koroleva"],["Король","13-korol"]
+
+];
+
+const suits = [
+
+["Кубков","kubkov"],["Мечей","mechey"],
+
+["Пентаклей","pentakley"],["Жезлов","zhezlov"]
+
+];
+
+const deck = major.map((c,i)=>({
+
+ name:c[0],number:i,path:"cards/"+c[1]
 
 }));
 
-let current = [];
+for(const [suit,suffix] of suits){
 
-function draw(count) {
+ ranks.forEach(([rank,prefix],i)=>{
 
-  const shuffled = [...deck].sort(() => Math.random()-0.5);
+  let ext="jpg";
 
-  current = shuffled.slice(0,count);
+  if(suffix==="pentakley" && i>=12) ext="png";
 
-  document.getElementById("cards").innerHTML =
+  deck.push({
 
-    current.map(c =>
+   name:rank+" "+suit.toLowerCase(),
 
-      `<div class="card">
+   number:deck.length,
 
-        <h2>${c.name}</h2>
-
-        <p>Аркан ${c.number}</p>
-
-      </div>`
-
-    ).join("");
-
-}
-
-function save() {
-
-  if (!current.length) {
-
-    alert("Сначала сделай расклад");
-
-    return;
-
-  }
-
-  const history = JSON.parse(localStorage.getItem("moeHistory") || "[]");
-
-  history.unshift({
-
-    date: new Date().toLocaleString("ru-RU"),
-
-    cards: current.map(c => c.name),
-
-    notes: document.getElementById("notes").value
+   path:"cards/"+prefix+"-"+suffix+"."+ext
 
   });
 
-  localStorage.setItem("moeHistory",JSON.stringify(history));
-
-  showHistory();
-
-  alert("Расклад сохранён");
+ });
 
 }
 
-function showHistory() {
+let current=[];
 
-  const history = JSON.parse(localStorage.getItem("moeHistory") || "[]");
+function draw(count){
 
-  document.getElementById("history").innerHTML =
+ const shuffled=[...deck].sort(()=>Math.random()-0.5);
 
-    history.map(h =>
+ current=shuffled.slice(0,count);
 
-      `<p>${h.date}<br>${h.cards.join(", ")}<br>${h.notes}</p><hr>`
+ document.getElementById("cards").innerHTML=current.map(c=>
 
-    ).join("");
+ `<div class="card">
+
+ <img src="${c.path}" alt="${c.name}" onerror="this.alt='Изображение не найдено';this.style.minHeight='180px'">
+
+ <h3>${c.name}</h3>
+
+ </div>`).join("");
+
+}
+
+function save(){
+
+ if(!current.length){alert("Сначала сделай расклад");return;}
+
+ const history=JSON.parse(localStorage.getItem("moeHistory")||"[]");
+
+ history.unshift({
+
+  date:new Date().toLocaleString("ru-RU"),
+
+  cards:current.map(c=>c.name),
+
+  notes:document.getElementById("notes").value
+
+ });
+
+ localStorage.setItem("moeHistory",JSON.stringify(history));
+
+ showHistory();
+
+ alert("Расклад сохранён");
+
+}
+
+function showHistory(){
+
+ const history=JSON.parse(localStorage.getItem("moeHistory")||"[]");
+
+ document.getElementById("history").innerHTML=history.map(h=>
+
+ `<div class="entry"><b>${h.date}</b><br>
+
+ ${h.cards.join(", ")}<br>${h.notes||""}</div>`
+
+ ).join("");
 
 }
 
