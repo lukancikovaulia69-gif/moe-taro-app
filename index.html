@@ -1,223 +1,131 @@
-
-
 <!DOCTYPE html>
-
 <html lang="ru">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <meta name="theme-color" content="#17120f">
-
 <title>Moe Taro</title>
-
 <style>
-
 *{box-sizing:border-box}
-
-body{margin:0;padding:24px 14px;background:#17120f;color:#ead9b5;font-family:Georgia,serif;text-align:center}
-
+body{margin:0;padding:22px 12px;background:#17120f;color:#ead9b5;font-family:Georgia,serif;text-align:center}
 h1{color:#d5ad68;letter-spacing:3px}
-
-button{background:#9c7541;color:white;border:0;border-radius:8px;padding:13px 20px;margin:8px;font-size:16px}
-
+button{background:#9c7541;color:white;border:0;border-radius:8px;padding:12px 17px;margin:7px;font-size:16px}
 #cards{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:22px auto}
-
-.card{width: min(44%,190px);padding:8px;background:#292019;border:1px solid #b38b51;border-radius:10px}
-
+.card{width:min(44%,190px);padding:8px;background:#292019;border:1px solid #b38b51;border-radius:10px}
 .card img{width:100%;height:auto;display:block;border-radius:5px}
-
 .card h3{font-size:15px;margin:9px 2px}
-
+#picker{display:none;margin:20px auto;max-width:100%;text-align:center}
+#picker p{line-height:1.5}
+#fanWindow{overflow-x:auto;overflow-y:hidden;padding:28px 18px 34px;max-width:100%;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#fan{display:flex;align-items:flex-end;width:max-content;min-width:100%;padding:12px 25px 18px}
+.fan-card{flex:0 0 76px;width:76px;height:118px;padding:3px;margin-left:-23px;background:#211912;border:1px solid #b38b51;border-radius:7px;box-shadow:0 3px 8px #0009;cursor:pointer;transform-origin:bottom center}
+.fan-card:first-child{margin-left:0}
+.fan-card img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block;pointer-events:none}
+.fan-card:active{border:2px solid #f0cf8b}
+#pickerActions{margin:8px}
 textarea{width:95%;max-width:450px;height:85px;background:#292019;color:white;border:1px solid #b38b51;padding:10px}
-
 #history{text-align:left;max-width:500px;margin:auto}
-
 .entry{border-bottom:1px solid #80613d;padding:12px 4px}
-
+.small{font-size:13px;color:#c5ad88}
 </style>
-
 </head>
-
 <body>
-
 <h1>MOE TARO</h1>
-
 <p>Моя виртуальная колода Таро</p>
-
+<div>
+<button onclick="startPicking(1)">Выбрать 1 карту</button>
+<button onclick="startPicking(3)">Выбрать 3 карты</button>
+</div>
+<section id="picker">
+<h3 id="pickerTitle">Выбери карту из веера</h3>
+<p class="small">Прокручивай веер пальцем влево и вправо и нажимай на рубашку карты.</p>
+<div id="fanWindow"><div id="fan"></div></div>
+<div id="pickerActions"><button onclick="cancelPicking()">Закрыть веер</button></div>
+</section>
 <div id="cards"></div>
-
-<button onclick="draw(1)">Одна карта</button>
-
-<button onclick="draw(3)">Три карты</button>
-
 <h3>Заметки к раскладу</h3>
-
 <textarea id="notes" placeholder="Запиши свои мысли..."></textarea><br>
-
 <button onclick="save()">Сохранить расклад</button>
-
 <h3>История раскладов</h3>
-
 <div id="history"></div>
-
 <script>
-
 const major = [
-
-["Шут","00-shut.jpg"],["Маг","01-mag.jpg"],
-
-["Верховная жрица","02-high-priestess.jpg"],
-
-["Императрица","03-imperatritsa.jpg"],
-
-["Император","04-imperator.jpg"],
-
-["Иерофант","05-ierofant.jpg"],
-
-["Влюблённые","06-vlyublennye.jpg"],
-
-["Колесница","07-kolesnitsa.jpg"],
-
-["Сила","08-sila.jpg"],["Отшельник","09-otshelnik.jpg"],
-
-["Колесо Фортуны","10-koleso-fortuny.jpg"],
-
-["Справедливость","11-spravedlivost.jpg"],
-
-["Повешенный","12-poveshennyi.jpg"],
-
-["Смерть","13-smert.jpg"],["Умеренность","14-umerennost.jpg"],
-
-["Дьявол","15-dyavol.jpg"],["Башня","16-bashnya.jpg"],
-
-["Звезда","17-zvezda.jpg"],["Луна","18-luna.jpg"],
-
-["Солнце","19-solntse.jpg"],["Суд","20-sud.jpg"],
-
-["Мир","21-mir.jpg"]
-
+["Шут","00-shut.jpg"],["Маг","01-mag.jpg"],["Верховная жрица","02-high-priestess.jpg"],
+["Императрица","03-imperatritsa.jpg"],["Император","04-imperator.jpg"],["Иерофант","05-ierofant.jpg"],
+["Влюблённые","06-vlyublennye.jpg"],["Колесница","07-kolesnitsa.jpg"],["Сила","08-sila.jpg"],
+["Отшельник","09-otshelnik.jpg"],["Колесо Фортуны","10-koleso-fortuny.jpg"],
+["Справедливость","11-spravedlivost.jpg"],["Повешенный","12-poveshennyi.jpg"],
+["Смерть","13-smert.jpg"],["Умеренность","14-umerennost.jpg"],["Дьявол","15-dyavol.jpg"],
+["Башня","16-bashnya.jpg"],["Звезда","17-zvezda.jpg"],["Луна","18-luna.jpg"],
+["Солнце","19-solntse.jpg"],["Суд","20-sud.jpg"],["Мир","21-mir.jpg"]
 ];
-
 const ranks = [
-
-["Туз","00-tuz"],["Двойка","01-dvoyka"],
-
-["Тройка","02-troika"],["Четвёрка","03-chetverka"],
-
-["Пятёрка","04-pyaterka"],["Шестёрка","05-shesterka"],
-
-["Семёрка","06-semerka"],["Восьмёрка","07-vosmerka"],
-
-["Девятка","08-devyatka"],["Десятка","09-desyatka"],
-
-["Паж","10-pazh"],["Рыцарь","11-rytsar"],
-
-["Королева","12-koroleva"],["Король","13-korol"]
-
+["Туз","00-tuz"],["Двойка","01-dvoyka"],["Тройка","02-troika"],["Четвёрка","03-chetverka"],
+["Пятёрка","04-pyaterka"],["Шестёрка","05-shesterka"],["Семёрка","06-semerka"],
+["Восьмёрка","07-vosmerka"],["Девятка","08-devyatka"],["Десятка","09-desyatka"],
+["Паж","10-pazh"],["Рыцарь","11-rytsar"],["Королева","12-koroleva"],["Король","13-korol"]
 ];
-
-const suits = [
-
-["Кубков","kubkov"],["Мечей","mechey"],
-
-["Пентаклей","pentakley"],["Жезлов","zhezlov"]
-
-];
-
-const deck = major.map((c,i)=>({
-
- name:c[0],number:i,path:"cards/"+c[1]
-
-}));
-
+const suits = [["Кубков","kubkov"],["Мечей","mechey"],["Пентаклей","pentakley"],["Жезлов","zhezlov"]];
+const deck = major.map((c,i)=>({name:c[0],number:i,path:"./cards/"+c[1]}));
 for(const [suit,suffix] of suits){
-
- ranks.forEach(([rank,prefix],i)=>{
-
-  let ext="jpg";
-
-  if(suffix==="pentakley" && i>=12) ext="png";
-
-  deck.push({
-
-   name:rank+" "+suit.toLowerCase(),
-
-   number:deck.length,
-
-   path:"cards/"+prefix+"-"+suffix+"."+ext
-
+  ranks.forEach(([rank,prefix],i)=>{
+    const ext=(suffix==="pentakley" && i>=12)?"png":"jpg";
+    deck.push({name:rank+" "+suit.toLowerCase(),number:deck.length,path:"./cards/"+prefix+"-"+suffix+"."+ext});
   });
-
- });
-
 }
-
 let current=[];
-
-function draw(count){
-
- const shuffled=[...deck].sort(()=>Math.random()-0.5);
-
- current=shuffled.slice(0,count);
-
- document.getElementById("cards").innerHTML=current.map(c=>
-
- `<div class="card">
-
- <img src="${c.path}" alt="${c.name}" onerror="this.alt='Изображение не найдено';this.style.minHeight='180px'">
-
- <h3>${c.name}</h3>
-
- </div>`).join("");
-
+let pickingDeck=[];
+let pickingCount=0;
+function startPicking(count){
+  current=[];
+  pickingCount=count;
+  pickingDeck=[...deck];
+  document.getElementById("cards").innerHTML="";
+  document.getElementById("picker").style.display="block";
+  document.getElementById("pickerTitle").textContent="Выбери карту: осталось "+pickingCount;
+  renderFan();
+  document.getElementById("fanWindow").scrollLeft=0;
 }
-
+function renderFan(){
+  const fan=document.getElementById("fan");
+  fan.innerHTML=pickingDeck.map((card,index)=>{
+    const tilt=(index-(pickingDeck.length-1)/2)*0.16;
+    return '<button class="fan-card" style="transform:rotate('+tilt+'deg)" onclick="chooseCard('+index+')" aria-label="Выбрать карту"><img src="./cards/rubashka.jpg" alt="Рубашка карты"></button>';
+  }).join("");
+}
+function chooseCard(index){
+  const chosen=pickingDeck.splice(index,1)[0];
+  if(!chosen)return;
+  current.push(chosen);
+  showCurrent();
+  if(current.length>=pickingCount){
+    document.getElementById("picker").style.display="none";
+  }else{
+    document.getElementById("pickerTitle").textContent="Выбери ещё карту: осталось "+(pickingCount-current.length);
+    renderFan();
+  }
+}
+function cancelPicking(){document.getElementById("picker").style.display="none";}
+function showCurrent(){
+  document.getElementById("cards").innerHTML=current.map(c=>
+    '<div class="card"><img src="'+c.path+'" alt="'+c.name+'" onerror="this.alt=\'Не удалось загрузить изображение\';this.style.minHeight=\'180px\'"><h3>'+c.name+'</h3></div>'
+  ).join("");
+}
 function save(){
-
- if(!current.length){alert("Сначала сделай расклад");return;}
-
- const history=JSON.parse(localStorage.getItem("moeHistory")||"[]");
-
- history.unshift({
-
-  date:new Date().toLocaleString("ru-RU"),
-
-  cards:current.map(c=>c.name),
-
-  notes:document.getElementById("notes").value
-
- });
-
- localStorage.setItem("moeHistory",JSON.stringify(history));
-
- showHistory();
-
- alert("Расклад сохранён");
-
+  if(!current.length){alert("Сначала выбери карты из веера");return;}
+  const history=JSON.parse(localStorage.getItem("moeHistory")||"[]");
+  history.unshift({date:new Date().toLocaleString("ru-RU"),cards:current.map(c=>c.name),notes:document.getElementById("notes").value});
+  localStorage.setItem("moeHistory",JSON.stringify(history));
+  showHistory();
+  alert("Расклад сохранён");
 }
-
 function showHistory(){
-
- const history=JSON.parse(localStorage.getItem("moeHistory")||"[]");
-
- document.getElementById("history").innerHTML=history.map(h=>
-
- `<div class="entry"><b>${h.date}</b><br>
-
- ${h.cards.join(", ")}<br>${h.notes||""}</div>`
-
- ).join("");
-
+  const history=JSON.parse(localStorage.getItem("moeHistory")||"[]");
+  document.getElementById("history").innerHTML=history.map(h=>
+    '<div class="entry"><b>'+h.date+'</b><br>'+h.cards.join(", ")+'<br>'+(h.notes||"")+'</div>'
+  ).join("");
 }
-
 showHistory();
-
 </script>
-
 </body>
-
 </html>
